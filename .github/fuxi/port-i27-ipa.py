@@ -20,6 +20,12 @@ for d in pk:
             assert f.name in OLD and h == OLD[f.name], f'{t}: not the expected ancestor ({h[:12]})'
         t.write_bytes(f.read_bytes())
     t = d / 'coachz_baseband.cpp'; s = t.read_text(); assert s.count(FIX) == 1, 'cbd_endpoint_fix anchor'
+    # 12-17: CommCenter reopened the baseband every ~27 s on iOS 17 (21 times in 9 min, modem fatal 0): AppleBasebandManager's
+    # FSModuleSync "RFS sync watchdog timer expired", because the bridge refused its MFSE (0x2c) client. iOS 27 fix 6f50fe5.
+    BSP = '  // Carrier bundle files (coachz_bb_data.h): accepted and dropped'; assert s.count(BSP) == 1, 'BSP anchor'
+    s = s.replace(BSP, (SRC / 'mfse.inc').read_text() + BSP)
     t.write_text(s.replace(FIX, CLAMP + FIX))
+    q = d / 'coachz_bb_qmux.h'; x = q.read_text(); PRIV = 'return service >= 0xe1u && service <= 0xeau; }'; assert x.count(PRIV) == 1, 'private service anchor'
+    q.write_text(x.replace(PRIV, 'return (service >= 0xe1u && service <= 0xeau) || service == 0x2cu; }'))
     assert (d / 'SmmuBypass.h').exists(), f'{d}: SmmuBypass.h'
     print('i27 ipa:', d)
