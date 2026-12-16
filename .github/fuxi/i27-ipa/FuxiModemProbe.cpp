@@ -54,6 +54,7 @@ extern "C" void fuxi_coachz_static_init(void) __asm__("__GLOBAL__sub_I_coachz_ba
 #include "QcomScm.h"
 #include "QcomSmem.h"
 #include "QcomSmp2p.h"
+#include "FuxiIpa17.h"
 
 extern "C" int armcpu_spi_attach(uint32_t, bool, void (*)(void *), void *, uint32_t *, uint64_t *)
     __attribute__((weak_import));
@@ -1352,7 +1353,7 @@ int stepRails()
        off the normal path until that is understood. The votes above are not gated: they are harmless and proven. */
     {
         uint32_t firmware = 0;
-        if (PE_parse_boot_argn("sheng-ipa-fw", &firmware, sizeof firmware) && firmware) (void)stepIpaFirmware();
+        if (fuxi_ipa17_arg(&firmware, sizeof firmware) && firmware) (void)stepIpaFirmware();
     }
 
     setStage(kStRails);
@@ -1726,7 +1727,7 @@ int stepQmpLoadState()
 int stepIpaHw()
 {
     uint32_t want = 0;
-    if (!PE_parse_boot_argn("sheng-ipa-hw", &want, sizeof want) || !want) return 0;
+    if (!fuxi_ipa17_arg(&want, sizeof want) || !want) return 0;
     printf("FUXI_MODEM: step: the ipa's local memory\n");
     Window reg = {}, gsi = {}, shared = {};
     if (!mapWindow(reg, 0x03f40000ULL, 0x10000ULL) || !mapWindow(gsi, 0x03e04000ULL, 0xfc000ULL) ||
@@ -1836,7 +1837,7 @@ int stepSmp2p()
        IPA clock is voted on before this step, so both bits are set up front. fuxi-ipa-smp2p=1 turns it on. */
     {
         uint32_t want = 0;
-        if (PE_parse_boot_argn("fuxi-ipa-smp2p", &want, sizeof want) && want) {
+        if (fuxi_ipa17_arg(&want, sizeof want) && want) {
             const int ipa = qcom_smp2p_add_entry(&gOwner.smp2p, "ipa");
             if (ipa >= 0) qcom_smp2p_update(&gOwner.smp2p, ipa, 0x3u, 0x3u);
             gOwner.ipa_smp2p_out = ipa;

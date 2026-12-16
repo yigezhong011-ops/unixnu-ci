@@ -10,6 +10,7 @@
 #include <machine/machine_routines.h>
 
 #include "fuxi_ipa.h"
+#include "FuxiIpa17.h"
 
 extern vm_offset_t ml_io_map(vm_offset_t, vm_size_t);
 static inline uint32_t rd(vm_offset_t b, uint32_t o) { return *(volatile uint32_t *)(b + o); }
@@ -59,7 +60,7 @@ int fuxi_ipa_map(struct fuxi_ipa_windows *ipa)
     {
         extern int PE_parse_boot_argn(const char *, void *, int);
         uint32_t loaded = 0;
-        if (PE_parse_boot_argn("sheng-ipa-fw", &loaded, sizeof loaded) && loaded) {
+        if (fuxi_ipa17_arg(&loaded, sizeof loaded) && loaded) {
             printf("FUXI_MODEM: the ipa fw and gsi regions are not read: the secure world holds them\n");
             return 0;
         }

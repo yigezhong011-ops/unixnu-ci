@@ -18,6 +18,7 @@
 
 #include <stdint.h>
 #include <string.h>
+#include "FuxiIpa17.h"
 
 extern vm_offset_t ml_io_map(vm_offset_t, vm_size_t);
 extern void *IOMallocContiguous(vm_size_t size, vm_size_t alignment, uint64_t *physicalAddress);
@@ -161,7 +162,7 @@ static int fuxi_ipa_data_wanted(void)
     static int wanted = -1;
     if (wanted < 0) {
         unsigned v = 0;
-        wanted = PE_parse_boot_argn("fuxi-ipa-data", &v, sizeof v) ? (int)v : 0;
+        wanted = fuxi_ipa17_arg(&v, sizeof v) ? (int)v : 0;
     }
     return wanted;
 }
@@ -598,7 +599,7 @@ static void fuxi_ipa_data_setup(void)
         fuxi_dp_wr(r, FUXI_IPA_ENDP_SEQ(FUXI_IPA_V55_TX_EP), 0x04u); /* IPA_SEQ_2_PASS_SKIP_LAST_UC = 0x04 (ipa_reg.h) */
         fuxi_dp_wr(r, FUXI_IPA_ENDP_STATUS(FUXI_IPA_V55_TX_EP), 1u | (21u << 1)); /* STATUS_EN + MODEM_AP_RX ep 21 */
         {   /* 12-13 (Gemini): fuxi-ipa-txstatus=0 stops the status packets toward the modem, for one A/B run */
-            uint32_t txs = 1u;
+            uint32_t txs = 0u; /* bb8 on iOS 27: 1 killed the modem after 90 s of uplink */
             PE_parse_boot_argn("fuxi-ipa-txstatus", &txs, sizeof txs);
             if (!txs) fuxi_dp_wr(r, FUXI_IPA_ENDP_STATUS(FUXI_IPA_V55_TX_EP), 0u);
             printf("FUXI_MODEM: ipa-data tx ep status %#x\n", fuxi_dp_rd(r, FUXI_IPA_ENDP_STATUS(FUXI_IPA_V55_TX_EP)));

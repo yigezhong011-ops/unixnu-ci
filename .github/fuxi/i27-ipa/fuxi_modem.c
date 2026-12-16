@@ -36,6 +36,7 @@
 
 #include "ModemGlink.h"
 #include "QcomSmem.h"
+#include "FuxiIpa17.h"
 
 /* The modem's SMEM partition and its GLINK items. The item ids are the ones Linux uses for every GLINK edge
    (drivers/rpmsg/modem_glink_smem.c: SMEM_GLINK_NATIVE_XPRT_DESCRIPTOR 478, FIFO_0 479, FIFO_1 480); the partition
@@ -302,7 +303,7 @@ static int fuxi_ipa_hs_wanted(void)
     if (wanted < 0) {
         extern int PE_parse_boot_argn(const char *, void *, int);
         unsigned value = 0;
-        wanted = PE_parse_boot_argn("fuxi-ipa-hs", &value, sizeof value) ? (value != 0) : 0;
+        wanted = fuxi_ipa17_arg(&value, sizeof value) ? (value != 0) : 0;
     }
     return wanted;
 }
