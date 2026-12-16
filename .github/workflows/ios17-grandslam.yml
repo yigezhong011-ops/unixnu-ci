@@ -241,6 +241,11 @@ jobs:
           cp "$GITHUB_WORKSPACE/ci-self/.github/fuxi/CpuFreqProbe.cpp" device/package/CpuFreqProbe.cpp
           # 2b2) Kerfand ceb99ca baseband (FuxiModem*, modem GLINK/QRTR, IPA, COACHZ bridge), verbatim; fuxi-modem=15 coachz-baseband=1
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/port-ceb-baseband.py"
+          # i17-bb1 (Claude 12-17): the IPA data plane that worked on iOS 27, behind sheng-ipa-fw/fuxi-ipa-hs/fuxi-ipa-smp2p/sheng-ipa-hw/fuxi-ipa-data
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/port-i27-ipa.py" device
+          grep -c fuxi_ipa_data_start device/package/fuxi_modem.c
+          # i17-bb1: sheng-cc-compat=1 mounts the owner payload over CoreTelephony Support (payload is added locally, never here)
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/fuxi-patch-cc-compat-mount.py" $(find device UniXNU -name zzy-native-gpu-addon-mount.patch -path "*xnu*" -not -path "*12377*" -type f)
           # bb145 (Claude 12-04): ljhhkx529/QcomBaseband 059b3efe verbatim: QRTR credit held at the high watermark 300 ms comes back
           # (signal came and went: bridge TX queue full, 2/3 of QRTR sends were retries, CommCenter reset its clients)
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/qrtr-stall.py" device device-ios17 UniXNU
