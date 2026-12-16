@@ -7,6 +7,8 @@ name: fuxi iOS 17 Grand-Slam (Kerfand f0ae963 + all local enhancements)
 # QUD reboot/rstfix, 16 KiB USB log ring, and smart FuxiStatusBar-14p-120hz.c.
 
 on:
+  push:
+    branches: ["i17-*"]   # inputs are empty on push: the defaults are repeated where they are used
   workflow_dispatch:
     inputs:
       kerfand_ref:
@@ -37,7 +39,7 @@ env:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 360
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -58,7 +60,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Kerfand/UniXNU-Fuxi-Arm64e-iOS17
-          ref: ${{ inputs.kerfand_ref }}
+          ref: ${{ inputs.kerfand_ref || 'f0ae963b674c53a9c1fa5836bfcf89d38bbf77c9' }}
           path: kerfand
           persist-credentials: false
 
@@ -298,7 +300,7 @@ jobs:
           for r in device/drivers/*/ device/kits/*/ device; do
             [ -d "$r" ] || continue
             [ -e "$r/.git" ] && continue
-            git -C "$r" init -q && git -C "$r" add -A && git -C "$r" commit -q -m "Kerfand ${{ inputs.kerfand_ref }}" && echo "git: $r"
+            git -C "$r" init -q && git -C "$r" add -A && git -C "$r" commit -q -m "Kerfand ${{ inputs.kerfand_ref || 'f0ae963' }}" && echo "git: $r"
           done
 
           # 4) Ath12kWifiLegacy Linux/FreeBSD deps
@@ -568,7 +570,7 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
 
       - name: kernelcache 21H16
-        if: ${{ inputs.build_kernel }}
+        if: ${{ inputs.build_kernel || github.event_name == 'push' }}
         run: |
           D="$GITHUB_WORKSPACE/UniXNU/out-ios17/ipsw/21H16"; mkdir -p "$D" "$RUNNER_TEMP/kc"
           ipsw extract --kernel --remote "$IPSW_URL" -o "$RUNNER_TEMP/kc"
@@ -580,7 +582,7 @@ jobs:
           test -n "$DEC"; cp "$DEC" "$D/kernelcache.decompressed"; ls -la "$D"
 
       - name: tree only (no kernel)
-        if: ${{ !inputs.build_kernel }}
+        if: ${{ !inputs.build_kernel && github.event_name != 'push' }}
         working-directory: UniXNU
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -596,7 +598,7 @@ jobs:
           ls out-ios17/fuxi/tree/scripts | grep -E 'turnip|metal-plugin|statusbar|gpu-addon'
 
       - name: build kernel
-        if: ${{ inputs.build_kernel }}
+        if: ${{ inputs.build_kernel || github.event_name == 'push' }}
         working-directory: UniXNU
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -666,7 +668,7 @@ jobs:
           test -n "$KM" || { echo "::error::bb109: no kernel.macho produced"; exit 1; }
 
       - name: kernel build errors (on failure)
-        if: ${{ failure() && inputs.build_kernel }}
+        if: ${{ failure() && (inputs.build_kernel || github.event_name == 'push') }}
         working-directory: UniXNU
         run: |
           for f in out-ios17/fuxi/logs/*.log; do
@@ -677,7 +679,7 @@ jobs:
           done
 
       - name: Prepare Mesa, translator and Mesa venv
-        if: ${{ success() && inputs.build_addon }}
+        if: ${{ success() && (inputs.build_addon || github.event_name == 'push') }}
         working-directory: UniXNU
         env:
           GH_TOKEN: ${{ github.token }}
@@ -718,14 +720,14 @@ jobs:
           PY
 
       - name: Build Turnip for ios17e
-        if: ${{ success() && inputs.build_addon }}
+        if: ${{ success() && (inputs.build_addon || github.event_name == 'push') }}
         working-directory: UniXNU
         run: |
           cd out-ios17/fuxi/tree
           python3 scripts/build-turnip-darwin.py --target ios17e
 
       - name: Build Metal plugin for ios17e
-        if: ${{ success() && inputs.build_addon }}
+        if: ${{ success() && (inputs.build_addon || github.event_name == 'push') }}
         working-directory: UniXNU
         run: |
           cd out-ios17/fuxi/tree
@@ -811,7 +813,7 @@ jobs:
           ls -la adreno-metal-plugin17e/ adreno-metal-plugin17e/NativeAdrenoMetal.bundle | head -20
 
       - name: Install FuxiStatusBar-14p-120hz and build GPU addon
-        if: ${{ success() && inputs.build_addon }}
+        if: ${{ success() && (inputs.build_addon || github.event_name == 'push') }}
         working-directory: UniXNU
         run: |
           cp "$GITHUB_WORKSPACE/ci-self/.github/fuxi/FuxiStatusBar-14p-120hz.c" "$GITHUB_WORKSPACE/device-ios17/statusbar/FuxiStatusBar.c"
