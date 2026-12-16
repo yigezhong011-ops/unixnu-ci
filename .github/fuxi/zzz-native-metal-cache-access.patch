@@ -125,8 +125,8 @@ UniXNU_marble patches/xnu-11417/metal-cache-access.patch as used on iOS 27, offs
      struct vnode *vp, struct componentname *cnp, struct vnode *tdvp,
      struct vnode *tvp, struct componentname *tcnp)
  {
-+	if (native_metal_cache_path(ctx, fvp, NULL) &&
-+	    native_metal_cache_path(ctx, fdvp, fcnp) &&
++	if (native_metal_cache_path(ctx, vp, NULL) &&
++	    native_metal_cache_path(ctx, dvp, cnp) &&
 +	    native_metal_cache_path(ctx, tdvp, tcnp) &&
 +	    (!tvp || native_metal_cache_path(ctx, tvp, NULL))) return 0;
 +
