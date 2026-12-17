@@ -289,6 +289,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/ci-self/.github/fuxi/sheng-cpu-idle.patch" UniXNU/patches/xnu-10063-arm64e/zzz-sheng-cpu-idle.patch
           # i17-bb2 (Claude 12-17): sandboxed apps may use the shared NativeMetal shader cache (iOS 27 fuxi-native-metal-cache-access.patch)
           cp "$GITHUB_WORKSPACE/ci-self/.github/fuxi/zzz-native-metal-cache-access.patch" UniXNU/patches/xnu-10063-arm64e/zzz-native-metal-cache-access.patch
+          # i17-hot (Claude 12-17): user stacks of backboardd / SpringBoard when they spin
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-hot.py" UniXNU/patches/xnu-10063-arm64e device device-ios17
           # 2c) fuxi-oslog=<process>: Kerfand oslog mirror for any process (default bluetoothd), in-line edits only
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/oslog-any.py" UniXNU/patches/xnu-10063-arm64e/zz-btd-oslog-probe.patch
           grep -c fuxi-oslog UniXNU/patches/xnu-10063-arm64e/zz-btd-oslog-probe.patch
