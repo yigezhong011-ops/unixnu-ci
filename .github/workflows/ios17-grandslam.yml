@@ -88,6 +88,8 @@ jobs:
           # bb129 (Claude 12-04): UniXNU/Adreno740 PR #34 verbatim (base 18384cb4): snapshot() IB scan bounded to 16K dwords / 50 ms
           git -C UniXNU/drivers/Adreno740 apply --index "$GITHUB_WORKSPACE/ci-self/.github/fuxi/a740-pr34-snapshot-budget.patch"
           grep -c "SnapshotScanBudget" UniXNU/drivers/Adreno740/NativeAdrenoSubmit.cpp
+          # i17-bb7 (Claude 12-17): UniXNU/Adreno740 PR #38 (6093143) verbatim: a context read during a TTBR0 switch is retried, it froze the compositor
+          git -C UniXNU/drivers/Adreno740 apply --index "$GITHUB_WORKSPACE/ci-self/.github/fuxi/a740-pr38-vm-observe-retry.patch"
           # bb121: 11-25 318eef9 again: drop GopFramebuffer debug 0004..0010, keep df4a905 + stride, lock-free single-ring fences
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/fix-direct-scanout.py" UniXNU/drivers/GopFramebuffer UniXNU/drivers/Adreno740
           # bb136 (Claude 12-04): UniXNU/GopFramebuffer e711666625 verbatim: direct-scanout fence poll 100 us, latch poll 200 us

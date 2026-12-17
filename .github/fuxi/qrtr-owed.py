@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""qrtr-owed.py ROOT... : the modem link no longer loses the control packets it owes (own fix, Claude 12-17). Runs after qrtr-stall.py.
+"""qrtr-owed.py ROOT... : the modem link no longer loses the control packets it owes (Claude 12-17; the same cure as iola1999/hackios-xnu-kernel 9568597, qrtr_pending_resumes). Runs after qrtr-stall.py.
 
 Seen (COM3, 8 of 22 iOS 17 boots): 40-60 s after power-up the modem stops returning GLINK buffers ("done" frozen at 460-690, every remote intent
 held), no QMI request gets in any more and CommCenter resets the radio every 26.2 s. The NAS service stops answering first.
@@ -19,7 +19,7 @@ H = [('    uint32_t flows_recovered;\n',
      ('void qrtr_flow_tick(struct qrtr_state *q, uint32_t now_ms);\n',
       'void qrtr_flow_tick(struct qrtr_state *q, uint32_t now_ms);\n/* Sends the control packets the link refused earlier, oldest first. */\nvoid qrtr_flush_owed(struct qrtr_state *q);\n')]
 C = [('#define QRTR_FLOW_STALL_MS 300u\n', '#define QRTR_FLOW_STALL_MS 5000u\n'),
-     ('int qrtr_send_resume_tx(struct qrtr_state *q, uint32_t peer_node',
+     ('/* Our credit is back: the peer asked for a RESUME_TX',
       'static void qrtr_owe(struct qrtr_state *q, uint32_t src_port, uint32_t node, uint32_t port, uint32_t type, const void *body)\n{\n'
       '    q->owed_total++;\n'
       '#ifdef KERNEL\n'
@@ -41,9 +41,9 @@ C = [('#define QRTR_FLOW_STALL_MS 300u\n', '#define QRTR_FLOW_STALL_MS 5000u\n')
       '#ifdef KERNEL\n'
       '    if (q->owed_total <= 64u) printf("COACHZ qrtr: %u owed control packets went out, %u waiting\\n", sent, q->owed_count);\n'
       '#endif\n}\n\n'
-      'int qrtr_send_resume_tx(struct qrtr_state *q, uint32_t peer_node'),
+      '/* Our credit is back: the peer asked for a RESUME_TX'),
      ('    if (result == 0) q->resumes_sent++;\n', '    if (result == 0) q->resumes_sent++;\n    else qrtr_owe(q, our_port, peer_node, peer_port, QRTR_TYPE_RESUME_TX, body);\n')]
-GH = [('int modem_glink_send(', '/* Free remote intents; *fits says whether one of them takes length bytes. */\nunsigned modem_glink_free(const ModemGlinkChannel *c, uint32_t length, int *fits);\nint modem_glink_send(')]
+GH = [('/* Queues one message on an open channel', '/* Free remote intents; *fits says whether one of them takes length bytes. */\nunsigned modem_glink_free(const ModemGlinkChannel *c, uint32_t length, int *fits);\n/* Queues one message on an open channel')]
 GC = [('int modem_glink_send(ModemGlink *g,',
        'unsigned modem_glink_free(const ModemGlinkChannel *c, uint32_t length, int *fits)\n{\n    unsigned n = 0;\n    *fits = 0;\n'
        '    for (unsigned k = 0; k < MODEM_GLINK_MAX_REMOTE_INTENTS; ++k) {\n        if (!c->remote[k].valid || c->remote[k].busy) continue;\n'
