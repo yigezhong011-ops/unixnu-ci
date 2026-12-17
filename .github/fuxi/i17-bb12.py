@@ -36,6 +36,20 @@ int restartModem(unsigned number)
         wr(gOwner.mutex_window, 0, 0);
         printf("FUXI_SSR: the SMEM lock was the modem's and is released\n");
     }
+    /* qcom_q6v5_pas.c, qcom_pas_stop: this modem is decrypt_shutdown, the secure world refuses the shutdown while it works on the
+     * crashed image, so it is asked again every 100 ms, 50 times at most. Then the device tree blob, then load_state off. */
+    unsigned tries = 0;
+    bool stopped = false;
+    for (; tries <= 50 && !stopped; ++tries) {
+        if (tries) IOSleep(100);
+        const ScmResult off = secureCall(QCOM_SCM_PAS_SHUTDOWN, qcom_scm_args(1, 0, 0, 0), fuxi_modem_pas_id(FuxiModemPasImageModem), 0, 0, 0);
+        stopped = fuxi_modem_scm_ok(off.x0, off.x1);
+        if (!tries || stopped || tries == 50)
+            printf("FUXI_SSR: modem shutdown try %u answers %u/%u\n", tries, static_cast<uint32_t>(off.x0), static_cast<uint32_t>(off.x1));
+    }
+    if (!stopped) return -4;
+    const ScmResult dtb_off = secureCall(QCOM_SCM_PAS_SHUTDOWN, qcom_scm_args(1, 0, 0, 0), fuxi_modem_pas_id(FuxiModemPasImageDtb), 0, 0, 0);
+    printf("FUXI_SSR: dtb shutdown answers %u/%u\n", static_cast<uint32_t>(dtb_off.x0), static_cast<uint32_t>(dtb_off.x1));
     if (stepQmpLoadState("{class: image, res: load_state, name: modem, val: off}")) printf("FUXI_SSR: load_state off was not taken\n");
     releaseImage(gOwner.modem);
     releaseImage(gOwner.dtb);
