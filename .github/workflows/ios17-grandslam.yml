@@ -93,6 +93,14 @@ jobs:
           # bb121: 11-25 318eef9 again: drop GopFramebuffer debug 0004..0010, keep df4a905 + stride, lock-free single-ring fences
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/fix-direct-scanout.py" UniXNU/drivers/GopFramebuffer UniXNU/drivers/Adreno740
           # bb136 (Claude 12-04): UniXNU/GopFramebuffer e711666625 verbatim: direct-scanout fence poll 100 us, latch poll 200 us
+          # i17-bb8 (Claude 12-17): the 96c18349 display driver again (bb115). bb120 took it out to bisect a hang whose cause was fbRow() (bb123);
+          # the old driver prepares a frame only after the last one is on the panel, upstream prepares the next one during that wait
+          git -C UniXNU/drivers/GopFramebuffer fetch -q origin 96c183498769aadd9af774ee71588570afb9b5e3
+          git -C UniXNU/drivers/GopFramebuffer checkout -q -f 96c183498769aadd9af774ee71588570afb9b5e3
+          git -C UniXNU/drivers/GopFramebuffer apply --index "$GITHUB_WORKSPACE/ci-self/.github/fuxi/GopFramebuffer-96c18349.patch"
+          git -C UniXNU/drivers/GopFramebuffer apply --index "$GITHUB_WORKSPACE/ci-self/.github/fuxi/GopFramebuffer-96c18349-abandon.patch"
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-retire-fix.py" UniXNU/drivers/GopFramebuffer
+          git -C UniXNU/drivers/GopFramebuffer -c user.name=ci -c user.email=ci@localhost commit -q -a -m "fuxi: display port, hand-off abandon and 33e1ccb on 96c18349 (i17-bb8)"
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-pollcad.py" UniXNU/drivers/GopFramebuffer
           grep -c -E "(fence|latch)Timer->setTimeoutUS\((100|200)\)" UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp
           # bb137 (Claude 12-04): USB screenshot snapshots the direct scanout first (boot-ci-shot 11-20 behaviour; shots were black)
@@ -280,6 +288,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/fuxi-battery-10s.py" device device-ios17 UniXNU
           # claude 11-28: hardware watchdog armed before the modem probe (bbsel boot 1 hung there with no watchdog yet)
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/fuxi-hwdt-early.py" device device-ios17 UniXNU
+          # i17-bb8: Gop 96c18349 needs queuedAfter() in the generated OriginalLegacyFramebufferABI.h (bb107 port)
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/fuxi-queued-after.py" device device-ios17
           cp "$GITHUB_WORKSPACE/ci-self/.github/fuxi/k-ceb99ca/zz-btd-launch-constraint.patch" UniXNU/patches/xnu-10063-arm64e/zz-btd-launch-constraint.patch
           grep -c gVscFixed device/package/FuxiBluetooth.cpp
           grep -c fuxi-logdump UniXNU/patches/xnu-10063-arm64e/zz-btd-launch-constraint.patch
