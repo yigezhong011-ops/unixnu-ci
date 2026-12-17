@@ -97,7 +97,7 @@ for root in sys.argv[2:]:
         if [s.count(x) for x in (A, B, E_, D)] != [1, 1, 1, 1]: print('i17-hot: skip', q, [s.count(x) for x in (A, B, E_, D)]); continue
         s = s.replace(B, B + 'extern "C" void unixnu_hot_stacks(int pid) __attribute__((weak_import));\n')
         s = s.replace(D, '    int hot = 0;   // i17-hot\n' + D)
-        s = s.replace(A, '        if (!hot && best->delta * 100 / window >= 60 && (!strncmp(name, "backboardd", 10) || !strncmp(name, "SpringBoard", 11))) hot = best->pid;\n' + A)
+        s = s.replace(A, '        if (!hot && best->delta * 100 / window >= 60 && (!strncmp(name, "backboardd", 10) || !strncmp(name, "SpringBoard", 11) || !strncmp(name, "mobiletimerd", 12))) hot = best->pid;\n' + A)
         s = s.replace(E_, E_.replace('}\n\n//', '    static unsigned hotLeft = 20;\n    if (hot && hotLeft && unixnu_hot_stacks) {--hotLeft; unixnu_hot_stacks(hot);}\n}\n\n//'))
         q.write_text(s); n += 1; print('i17-hot:', q)
 assert n, 'no FuxiCpuFreqLog.cpp'
