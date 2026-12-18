@@ -669,6 +669,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb10.py" ../device ../device-ios17
           # i17-bb11 (Claude 12-17): the modem proxy vote includes the crystal clock as in Linux, and reports its result
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb11.py" ../device ../device-ios17
+          # i17-bb25 (Claude 12-18): the modem proxy vote also holds mx.lvl at its highest corner (offline PLL wake timeout); TCS writes 16 -> 24
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb25-mx.py" ../device ../device-ios17
           # i17-bb12 (Claude 12-17): a crashed modem is restarted, then CommCenter is ended once so it runs its bring-up again
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb12.py" ../device ../device-ios17
           # i17-bb14 (Claude 12-18): a restarted modem is told the IPA microcontroller is already loaded (skip_uc_load, as Linux)
