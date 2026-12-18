@@ -105,6 +105,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-pollcad.py" UniXNU/drivers/GopFramebuffer
           # i17-bb16 (Claude 12-18): USB screenshots copy the surface on screen first (native_legacy_direct_snapshot)
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb16.py" UniXNU/drivers/GopFramebuffer
+          # i17-bb18 (Claude 12-18): critical-priority vsync tick, scheduled timestamps to the compositor, lateness log
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb18.py" UniXNU/drivers/GopFramebuffer
           grep -c -E "(fence|latch)Timer->setTimeoutUS\((100|200)\)" UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp
           # bb137 (Claude 12-04): USB screenshot snapshots the direct scanout first (boot-ci-shot 11-20 behaviour; shots were black)
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-shot-direct.py" "$GITHUB_WORKSPACE/kerfand" "$GITHUB_WORKSPACE/device" "$GITHUB_WORKSPACE/device-ios17"
