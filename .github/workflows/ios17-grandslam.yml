@@ -84,7 +84,8 @@ jobs:
           git -C UniXNU/drivers/Adreno740 -c user.name=ci -c user.email=ci@localhost commit -q -m "fuxi: port onto a8a41de8 (i17-bb9)"
           # i17-bb20 (Claude 12-18): UniXNU/Adreno740 PR #37 verbatim (a8a41de8..fabdf17): per-ring retire order, unlocked completion
           # dc civac, GPU render sched hook, 1.2 ms Ring 1 minimum slice (in the iOS 27 benchmark 9c0ff5b as ADRENO_PR37)
-          git -C UniXNU/drivers/Adreno740 apply --index -3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/a740-pr37-mc120-retire-sched.patch"   # -3: the fuxi port touched the same NativeAdrenoPublish.cpp lines
+          # i17-bb21: PR 37 taken out again: bb20 A/B on the phone was ~2 fps lower with ~2 % more late frames than bb19
+          # git -C UniXNU/drivers/Adreno740 apply --index -3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/a740-pr37-mc120-retire-sched.patch"   # -3: the fuxi port touched the same NativeAdrenoPublish.cpp lines
           echo "bb110: Adreno740 at $(git -C UniXNU/drivers/Adreno740 rev-parse --short HEAD~1)"
           # bb128 (Claude 12-04): UniXNU/Adreno740 PR #35 verbatim (base 18384cb4): dropViews releases every removed IOMemoryMap
           git -C UniXNU/drivers/Adreno740 apply --index "$GITHUB_WORKSPACE/ci-self/.github/fuxi/a740-pr35-dropviews.patch"
@@ -105,6 +106,11 @@ jobs:
           git -C UniXNU/drivers/GopFramebuffer apply --index "$GITHUB_WORKSPACE/ci-self/.github/fuxi/GopFramebuffer-96c18349-abandon.patch"
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-retire-fix.py" UniXNU/drivers/GopFramebuffer
           git -C UniXNU/drivers/GopFramebuffer -c user.name=ci -c user.email=ci@localhost commit -q -a -m "fuxi: display port, hand-off abandon and 33e1ccb on 96c18349 (i17-bb8)"
+          # i17-bb21 (Claude 12-18): UniXNU/GopFramebuffer 3b1ec23 (IRQ fence safety timer, display wait timestamp) and d0848aa
+          # (64-frame panel period estimator for timed presents) verbatim; relbufinfo dispatch is a weak Unsupported stub until its 21H16 address is known
+          git -C UniXNU/drivers/GopFramebuffer apply --index "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-i17-bb21.patch"
+          git -C UniXNU/drivers/GopFramebuffer -c user.name=ci -c user.email=ci@localhost commit -q -m "fuxi: 3b1ec23 + d0848aa (i17-bb21)"
+          grep -c "periodEst.observe" UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-pollcad.py" UniXNU/drivers/GopFramebuffer
           # i17-bb16 (Claude 12-18): USB screenshots copy the surface on screen first (native_legacy_direct_snapshot)
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb16.py" UniXNU/drivers/GopFramebuffer
