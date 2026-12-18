@@ -658,6 +658,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb14.py" ../device ../device-ios17
           # i17-bb15 (Claude 12-18): the speaker driver runs by default (sheng-audio=1); the boot arguments are full
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb15.py" ../device ../device-ios17
+          # i17-bb17 (Claude 12-18): the GPU addon install logs failures and replaces a file it cannot overwrite
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb17.py" ../device ../device-ios17
           ./unixnu defconfig fuxi_ios17_kernel_defconfig -D ../device-ios17
           T="$PWD/out-ios17/fuxi/tree"
           REF="$T/build/xnu/fileset-reference/mach.release.bcm2837.unstripped.noctf"
