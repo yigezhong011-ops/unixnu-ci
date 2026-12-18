@@ -278,6 +278,8 @@ jobs:
           # (signal came and went: bridge TX queue full, 2/3 of QRTR sends were retries, CommCenter reset its clients)
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/qrtr-stall.py" device device-ios17 UniXNU
           grep -rc "qrtr_flow_tick(&link" device --include=fuxi_modem.c
+          # i17-bb24 (Claude 12-18): keep asking the signal after registration (status bar empty on boots whose pre-registration signal answers were all error 74)
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-sig-poll.py" device
           # i17-bb5 (Claude 12-17, own fix): RESUME_TX/DEL_CLIENT the link refused are sent again; bridge requests leave 6 intents free
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/qrtr-owed.py" device device-ios17 UniXNU
           grep -rc qrtr_flush_owed device --include=fuxi_modem.c
