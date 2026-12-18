@@ -111,6 +111,8 @@ jobs:
           git -C UniXNU/drivers/GopFramebuffer apply --index "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-i17-bb21.patch"
           git -C UniXNU/drivers/GopFramebuffer -c user.name=ci -c user.email=ci@localhost commit -q -m "fuxi: 3b1ec23 + d0848aa (i17-bb21)"
           grep -c "periodEst.observe" UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp
+          # i17-bb23 (Claude 12-18): vsync-fixed defaults to 1 (one fixed 120 Hz interval for the render server, as UniXNU-sheng runs)
+          python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-vsync-fixed.py" UniXNU/drivers/GopFramebuffer
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/gop-pollcad.py" UniXNU/drivers/GopFramebuffer
           # i17-bb16 (Claude 12-18): USB screenshots copy the surface on screen first (native_legacy_direct_snapshot)
           python3 "$GITHUB_WORKSPACE/ci-self/.github/fuxi/i17-bb16.py" UniXNU/drivers/GopFramebuffer
