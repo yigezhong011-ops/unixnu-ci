@@ -38,7 +38,7 @@ index b631383..594c2ff 100644
  
  extern "C" void proc_selfname(char *, int);
  extern "C" int proc_selfpid(void);
-+extern "C" void sheng_sched_note_gpu_client_thread(void) __attribute__((weak_import));
++extern "C" __attribute__((weak)) void sheng_sched_note_gpu_client_thread(void) {}   /* fuxi i17-bb20: no sheng scheduler here; a static kernel link needs a definition */
  /* Submission callers hold g.lock. Keep the first failures outside the rolling
   * trace so a later snapshot still identifies the rejected IB. */
  extern "C" {
